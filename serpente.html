@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Serpente">
+<meta name="theme-color" content="#0b0a14">
+<title>Il Serpente Mangia Mele</title>
+<meta name="claude:search" content="Gioco verticale per le LIVE di TikTok: un serpente si muove da solo in una griglia e mangia le mele mandate dagli spettatori con like, follow e regali. Parte al 70% della griglia e il livello finisce quando la testa tocca la coda; più è lungo, più mele servono per allungarlo. In modalità prova si simulano like, follow e regali con i pulsanti.">
+<style>
+html,body{margin:0;height:100%;background:#0b0a14;overflow:hidden;touch-action:manipulation;-webkit-touch-callout:none;font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:radial-gradient(120% 80% at 50% 45%,#1d1b3a,#0d0c1c 70%);--u:4px;color:#fff;user-select:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+.st{-webkit-text-stroke:calc(var(--u)*.8) #0b0a14;paint-order:stroke fill}
+#leg{position:absolute;top:13%;left:5%;right:5%;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.9)}
+#leg span{background:#2a2752;border:calc(var(--u)*.25) solid #5a55a8;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.5) calc(var(--u)*1.3);font-size:calc(var(--u)*2.55);white-space:nowrap;font-family:system-ui,sans-serif;font-weight:900}
+#row{position:absolute;top:19.6%;left:7%;right:7%;display:flex;justify-content:space-between;align-items:flex-end;font-size:calc(var(--u)*3)}
+#row b{color:#ffd23f}
+#pct{margin-left:.15em;font-size:calc(var(--u)*6.4);line-height:1;color:#8dff5a;display:inline-block;transform-origin:50% 80%}
+#bar{position:absolute;top:23.7%;left:7%;right:7%;height:calc(var(--u)*1.6);background:#2a2752;border-radius:1em;overflow:hidden}
+#bar i{display:block;height:100%;width:70%;background:linear-gradient(90deg,#4fd13a,#c8ff5a);border-radius:1em;transition:width .35s cubic-bezier(.33,1,.68,1)}
+#under{position:absolute;top:74.2%;left:7%;right:7%;display:flex;justify-content:space-between;font-size:calc(var(--u)*2.7);font-family:system-ui,sans-serif;font-weight:900}
+#under div{background:#2a2752e6;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*1.5)}
+#under b{color:#ffd23f}
+#top{position:absolute;top:78%;left:7%;font-size:calc(var(--u)*2.4);font-family:system-ui,sans-serif;font-weight:900;background:#2a2752cc;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.8) calc(var(--u)*1.5);min-width:calc(var(--u)*30)}
+#top h4{margin:0 0 .2em;font-size:1em;color:#ff8f6b}
+#topL>div{display:flex;justify-content:space-between;gap:1em;line-height:1.45}
+#topL>div span:first-child{max-width:calc(var(--u)*24);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toasts{position:absolute;top:26.5%;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8)}
+.toast{background:#fff;color:#16142b;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.7) calc(var(--u)*2);font-size:calc(var(--u)*3);box-shadow:0 calc(var(--u)*.6) 0 #0b0a14;max-width:86%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:toast 2.6s both}
+.toast em{font-style:normal;color:#e0362c}
+@keyframes toast{0%{opacity:0;transform:translateY(-60%) scale(.6)}9%{opacity:1;transform:translateY(4%) scale(1.07)}15%{transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40%) scale(.95)}}
+.bump{animation:bump .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bump{0%{transform:scale(1.3)}100%{transform:scale(1)}}
+#msg{position:absolute;top:42%;width:100%;text-align:center;font-size:calc(var(--u)*9);line-height:1.1;opacity:0;-webkit-text-stroke-width:calc(var(--u)*1.4)}
+#msg.on{animation:msgin 3.4s both}
+#msg small{display:block;font-size:.45em;color:#ffd23f}
+@keyframes msgin{0%{opacity:0;transform:scale(.5) rotate(-4deg)}8%{opacity:1;transform:scale(1.08) rotate(1deg)}13%{transform:scale(1)}88%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+#mile{position:absolute;top:33%;width:100%;text-align:center;font-size:calc(var(--u)*13);opacity:0;color:#fff36b;-webkit-text-stroke-width:calc(var(--u)*1.6)}
+#mile.on{animation:mile 1.3s both}
+@keyframes mile{0%{opacity:0;transform:scale(.3)}14%{opacity:1;transform:scale(1.15)}24%{transform:scale(1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+#big{position:absolute;top:50%;width:100%;text-align:center;font-size:calc(var(--u)*6.5);line-height:1.1;opacity:0;-webkit-text-stroke-width:calc(var(--u)*1.2)}
+#big.on{animation:msgin 2.6s both}#big em{display:block;font-style:normal;color:#ff6b5a;font-size:1.5em}
+#snd{position:absolute;top:6%;left:50%;transform:translateX(-50%);pointer-events:auto;font:900 calc(var(--u)*3) system-ui,sans-serif;background:#ffd23f;color:#16142b;border:0;border-radius:2em;padding:.6em 1.2em;display:none;cursor:pointer}
+#snd.on{display:block}
+#fade{position:absolute;inset:0;background:#0b0a14;opacity:0;transition:opacity .5s cubic-bezier(.65,0,.35,1);display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(var(--u)*10);line-height:1.15}
+#fade.on{opacity:1}#fade small{display:block;font-size:.36em;color:#8dff5a;font-family:system-ui,sans-serif;font-weight:900}
+#gear{position:absolute;right:4%;bottom:9%;pointer-events:auto;font:900 calc(var(--u)*3) system-ui,sans-serif;background:#ffd23f;color:#16142b;border:0;border-radius:2em;padding:.6em 1.1em;display:none;cursor:pointer}
+#gear.on{display:block}
+#stat{position:absolute;left:4%;bottom:9%;max-width:58%;font:800 calc(var(--u)*2.4) system-ui,sans-serif;background:#000a;border-radius:1em;padding:.4em .9em;display:none}
+#stat.on{display:block}
+#cfg{position:absolute;inset:0;background:#0b0a14f2;display:none;pointer-events:auto;font-family:system-ui,sans-serif;align-items:center;justify-content:center}
+#cfg.on{display:flex}#cfg.on~#test{display:none}
+#cfg form{width:82%;font-size:calc(var(--u)*3.4)}
+#cfg h3{margin:0 0 .6em;font:900 1.4em "Arial Black",system-ui,sans-serif;color:#8dff5a}
+#cfg label{display:block;margin:.9em 0 .3em;font-weight:800}
+#cfg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:.7em;border-radius:.6em;border:2px solid #5a55a8;background:#1b1838;color:#fff}
+#cfg p{font-size:.78em;color:#b8b4e8;line-height:1.35;margin:.5em 0}
+#cfg button{font:inherit;font-weight:900;border:0;border-radius:.7em;padding:.8em 1em;margin:1em .4em 0 0;background:#8dff5a;color:#16142b;cursor:pointer}
+#cfg button.s{background:#3d3878;color:#fff}
+#cfgMsg{color:#ffd23f!important;font-weight:800;min-height:2.6em}
+#test{position:absolute;left:0;right:0;bottom:1.2%;text-align:center;pointer-events:auto;font-family:system-ui,sans-serif;font-weight:800;font-size:calc(var(--u)*2.3);display:none}
+#test.on{display:block}
+#test p{margin:0 0 .4em;background:#000a;display:inline-block;padding:.2em .8em;border-radius:1em}
+#test button{font:inherit;border:0;border-radius:.7em;padding:.7em .7em;margin:.15em;background:#fff;color:#16142b;box-shadow:0 .2em 0 #000;cursor:pointer}
+#test button:active{transform:translateY(.15em);box-shadow:none}#test button.r{background:#ffb3a8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div id="leg"><span>🌹 Rosa = 5 🍎</span><span>🍩 Ciambella = 150 🍎</span><span>🎁 ogni moneta = 5 🍎</span><span>➕ Follow = 10 🍎</span><span>❤️ ×100 = 2 🍎</span><span>🏠 = regalo della casa</span></div>
+    <div id="row"><div class="st">LIVELLO <b id="lv">1</b></div><div class="st">SERPENTE <span id="pct">70%</span></div><div class="st">🏆 <b id="done">0</b></div></div>
+    <div id="bar"><i id="barI"></i></div>
+    <div id="under"><div>Prossimo pezzo: <b id="need">0/1</b> 🍎</div><div>❤️ <b id="likes">0/100</b></div></div>
+    <div id="top"><h4>CHI HA DATO PIÙ MELE</h4><div id="topL"></div></div>
+    <div id="toasts"></div>
+    <div id="mile" class="st"></div>
+    <div id="big" class="st"></div>
+    <div id="msg" class="st"></div>
+    <button id="snd">🔊 Tocca per attivare l'audio</button>
+    <div id="fade"></div>
+    <div id="stat"></div>
+    <button id="gear">⚙️ Collega la LIVE</button>
+    <div id="cfg"><form id="cfgF">
+      <h3>COLLEGA LA TUA LIVE</h3>
+      <label for="cfgU">Nome utente TikTok (senza @)</label><input id="cfgU" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="es. lamentecuriosaa">
+      <label for="cfgK">Chiave di Euler Stream</label><input id="cfgK" type="password" autocomplete="off" placeholder="incolla qui la chiave">
+      <p>La chiave resta salvata solo su questo telefono. Per riaprire questa schermata durante il gioco tieni premuto un secondo sulla legenda in alto.</p>
+      <p id="cfgMsg"></p>
+      <button type="submit">Salva e collega</button><button type="button" class="s" id="cfgX">Prova senza collegare</button><button type="button" class="s" id="cfgDel">Scollega</button>
+    </form></div>
+    <div id="test"><p>MODALITÀ PROVA · azioni finte</p><br>
+      <button data-a="like">100 like</button><button data-a="follow">Follow</button><button data-a="g1">Rosa</button><button data-a="g10">Regalo da 10</button><button data-a="g30">Ciambella</button><button data-a="g199">Regalo da 199</button><button class="r" data-a="reset">Azzera</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ================== IMPOSTAZIONI (si possono cambiare) ================== */
+const CONFIG = {
+  COLONNE: 20, RIGHE: 20,          // griglia (numeri pari)
+  PARTENZA: 0.70,                  // il serpente parte già al 70%
+  MELE_PER_MONETA: 5,              // regali: rosa (1 moneta) = 5 mele, ciambella (30) = 150
+  MELE_PER_FOLLOW: 10,
+  LIKE_PER_PREMIO: 100, MELE_PER_PREMIO_LIKE: 2, // 100 like = 2 mele
+  // mele che servono per allungare il serpente di un pezzo: [fino a che percentuale, mele]
+  MELE_PER_PEZZO: [[0.75, 1], [0.80, 2], [0.85, 3], [0.90, 5], [0.95, 8], [1, 12]],
+  AUMENTO_A_LIVELLO: 0.5,          // a ogni livello servono il 50% di mele in più
+  VELOCITA: 7,                     // caselle al secondo quando è tranquillo
+  VOLUME_MUSICA: 0.6,              // da 0 (spenta) a 1
+  VOLUME_EFFETTI: 1,               // da 0 (spenti) a 1
+};
+/* ======================================================================== */
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function spr(o, k, target, dt, w = 10, z = .6) { const vk = '_v' + k; let v = o[vk] || 0, x = o[k]; v += (-2 * z * w * v - w * w * (x - target)) * dt; x += v * dt; o[vk] = v; o[k] = x; }
+const W = CONFIG.COLONNE, H = CONFIG.RIGHE, N = W * H;
+const PAL = [['#4fd13a', '#2c8f2a', '#c8ff5a'], ['#ff9f3a', '#c96a12', '#ffe08a'], ['#3ac8e6', '#1a86a8', '#b8f4ff'], ['#ff5fa2', '#c02a70', '#ffc2dc'], ['#b07cff', '#6f3fd0', '#e2d0ff'], ['#ffd23f', '#c79a10', '#fff3b0']];
+
+/* ---------- palco 9:16 ---------- */
+const stage = $('stage'), cv = $('c'), g = cv.getContext('2d');
+let SW = 0, SH = 0, DPR = 1, U = 4, BX = 0, BY = 0, CS = 10;
+function resize() {
+  const w = innerWidth, h = innerHeight; SH = Math.min(h, w * 16 / 9); SW = SH * 9 / 16; U = SW / 100;
+  stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.style.setProperty('--u', U + 'px');
+  DPR = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR);
+  CS = Math.min(SW * .86 / W, SH * .48 / H); BX = (SW - CS * W) / 2; BY = SH * .255;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- percorso: un giro che passa da tutte le caselle, diverso a ogni livello ---------- */
+function makeCycle() {
+  const cw = W / 2, ch = H / 2, conn = new Uint8Array(cw * ch), seen = new Uint8Array(cw * ch); // bit: 1 su, 2 destra, 4 giù, 8 sinistra
+  const st = [Math.floor(Math.random() * cw * ch)]; seen[st[0]] = 1;
+  const D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
+  while (st.length) { const c = st[st.length - 1], x = c % cw, y = (c / cw) | 0; const o = D.filter(d => { const nx = x + d[0], ny = y + d[1]; return nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[ny * cw + nx]; }); if (!o.length) { st.pop(); continue; } const d = pick(o), n = (y + d[1]) * cw + x + d[0]; conn[c] |= d[2]; conn[n] |= d[3]; seen[n] = 1; st.push(n); }
+  const next = (x, y) => { const k = conn[((y >> 1) * cw) + (x >> 1)], r = x & 1, b = y & 1; if (!r && !b) return k & 1 ? [x, y - 1] : [x + 1, y]; if (r && !b) return k & 2 ? [x + 1, y] : [x, y + 1]; if (r && b) return k & 4 ? [x, y + 1] : [x - 1, y]; return k & 8 ? [x - 1, y] : [x, y - 1]; };
+  const cyc = []; let x = 0, y = 0; for (let i = 0; i < N; i++) { cyc.push(y * W + x); [x, y] = next(x, y); } return cyc;
+}
+
+/* ---------- audio: effetti e canzoncina generati dal browser ---------- */
+let AC = null, MASTER = null, FXG = null, MUSG = null, NOISE = null;
+function audio() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const cp = AC.createDynamicsCompressor(); cp.connect(AC.destination); MASTER = AC.createGain(); MASTER.gain.value = .9; MASTER.connect(cp);
+      FXG = AC.createGain(); FXG.gain.value = CONFIG.VOLUME_EFFETTI; FXG.connect(MASTER); MUSG = AC.createGain(); MUSG.gain.value = CONFIG.VOLUME_MUSICA; MUSG.connect(MASTER);
+      NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const ch = NOISE.getChannelData(0); for (let k = 0; k < ch.length; k++) ch[k] = Math.random() * 2 - 1; }
+    if (AC.state !== 'running') AC.resume();
+    unmuteIOS();
+  } catch (e) { }
+}
+// iPhone: con il tasto silenzioso attivo l'audio dei giochi web resta muto; un file audio vuoto in loop lo sblocca
+let SIL = null;
+function unmuteIOS() {
+  if (SIL) { if (SIL.paused) SIL.play().catch(() => { }); return; }
+  const sr = 8000, n = sr / 2, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  SIL = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); SIL.loop = true; SIL.setAttribute('playsinline', ''); SIL.play().catch(() => { });
+}
+const audioOn = () => AC && AC.state === 'running';
+function tone(f, d, type = 'sine', vol = .12, f2, delay = 0, out) { if (!audioOn()) return; const t = AC.currentTime + delay, o = AC.createOscillator(), q = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); q.gain.setValueAtTime(.0001, t); q.gain.exponentialRampToValueAtTime(vol, t + .008); q.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(q).connect(out || FXG); o.start(t); o.stop(t + d + .02); }
+function hit(d, vol, kind = 'lowpass', fq = 1000, delay = 0, out) { if (!audioOn()) return; const t = AC.currentTime + delay, n = AC.createBufferSource(); n.buffer = NOISE; n.loop = true; const fl = AC.createBiquadFilter(); fl.type = kind; fl.frequency.value = fq; const q = AC.createGain(); q.gain.setValueAtTime(vol, t); q.gain.exponentialRampToValueAtTime(.001, t + d); n.connect(fl).connect(q).connect(out || FXG); n.start(t, Math.random() * .5); n.stop(t + d + .02); }
+let combo = 0, comboT = 0, popT = 0;
+const SFX = {
+  eat() { combo = Math.min(14, combo + 1); comboT = .7; hit(.07, .22, 'bandpass', 1800); hit(.05, .14, 'highpass', 4000, .04); tone(380 + combo * 48, .09, 'square', .07, 520 + combo * 60); },   // "gnam" croccante, sale di tono se mangia di fila
+  grow() { tone(260, .2, 'sine', .2, 700); tone(520, .16, 'triangle', .08, 1400, .05); },
+  pop() { if (G.t - popT < .05) return; popT = G.t; tone(rnd(900, 1300), .05, 'sine', .05, 1700); },
+  gift(n) { const big = n >= 100; [0, 4, 7, 12].concat(big ? [16, 19, 24] : []).forEach((st, k) => tone(660 * Math.pow(2, st / 12), .22, 'triangle', .11, null, k * .06)); if (big) { tone(110, .5, 'sine', .3, 40); hit(.5, .16, 'lowpass', 900); } },
+  mile() { [0, 5, 9, 12].forEach((st, k) => tone(784 * Math.pow(2, st / 12), .18, 'square', .06, null, k * .07)); },
+  turbo() { hit(.6, .18, 'bandpass', 600); tone(200, .55, 'sawtooth', .07, 1600); },
+  win() { [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, k) => { tone(f, .34, 'triangle', .16, null, k * .1); tone(f / 2, .34, 'square', .05, null, k * .1); }); hit(1.2, .1, 'highpass', 5000, .7); },
+};
+// canzoncina: 8 battute in do maggiore, il tempo segue la velocità del serpente
+const MEL = [[76, 79, 76, 72, 74, 76, 79, 0], [81, 79, 76, 72, 74, 76, 72, 0], [77, 81, 77, 72, 74, 77, 81, 0], [79, 83, 81, 79, 74, 76, 74, 0],
+             [84, 0, 79, 76, 79, 0, 84, 0], [81, 0, 76, 72, 76, 81, 79, 0], [77, 81, 84, 81, 77, 81, 84, 0], [83, 79, 74, 79, 83, 86, 84, 0]];
+const ROOT = [48, 45, 41, 43], MINOR = [0, 1, 0, 0], hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const MU = { step: 0, next: 0, bpm: 108 };
+function musicTick() {
+  if (!audioOn()) return; const now = AC.currentTime; if (MU.next < now - .3) MU.next = now + .05;
+  while (MU.next < now + .12) {
+    const st = MU.step, bar = (st >> 4) % 8, pos = st & 15, d = MU.next - now, sp = 60 / MU.bpm / 4, hot = MU.bpm > 138;
+    if (!(pos & 1)) { const m = MEL[bar][pos >> 1]; if (m) tone(hz(m), sp * 1.8, 'square', .05, null, d, MUSG); tone(hz(ROOT[bar % 4] + ((pos >> 1) & 1 ? 12 : 0)), sp * 1.7, 'triangle', .13, null, d, MUSG); }
+    if (pos % 8 === 0) { tone(150, .13, 'sine', .32, 45, d, MUSG); setTimeout(() => { G.beat = 1; }, d * 1000); }
+    if (pos % 8 === 4) hit(.09, .1, 'highpass', 1800, d, MUSG);
+    if (pos % 4 === 2 || hot) hit(.03, hot ? .035 : .045, 'highpass', 7000, d, MUSG);
+    if (hot) { const ch = MINOR[bar % 4] ? [0, 3, 7, 12] : [0, 4, 7, 12]; tone(hz(ROOT[bar % 4] + 24 + ch[pos & 3]), sp * .8, 'sawtooth', .022, null, d, MUSG); }
+    MU.next += sp; MU.step = (st + 1) % 128;
+  }
+}
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, audio, true));
+
+/* ---------- partita ---------- */
+const G = { level: 1, done: 0, top: {}, likeAcc: 0, phase: 'play', phT: 0, t: 0, beat: 0, shake: 0, flash: 0 };
+let S = null, parts = [], rings = [], ws = null, live = false;
+const stars = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), z: rnd(.3, 1) }));
+const px = c => BX + (c % W + .5) * CS, py = c => BY + (((c / W) | 0) + .5) * CS;
+const needNow = () => { const p = S.len / N; let base = 1; for (const [lim, n] of CONFIG.MELE_PER_PEZZO) { base = n; if (p < lim) break; } return Math.ceil(base * (1 + CONFIG.AUMENTO_A_LIVELLO * (G.level - 1))); };
+function newLevel(keepQueue) {
+  const q = keepQueue && S ? S.queue : 0;
+  S = { cyc: makeCycle(), head: 0, len: Math.round(N * CONFIG.PARTENZA), credit: 0, eaten: 0, apples: new Map(), queue: q, tailMoved: true, f: 0, speed: CONFIG.VELOCITA, mouth: 0, gulp: 1, bulges: [], tongue: 0, wave: -1, spawnT: 0, lv: G.level, turbo: false, mile: Math.floor(CONFIG.PARTENZA * 20 + .001), trail: [] };
+  S.head = Math.floor(Math.random() * N); G.phase = 'play'; G.phT = 0; hud(true);
+}
+function hud(all) {
+  const p = Math.floor(S.len / N * 100); if ($('pct').textContent !== p + '%') { $('pct').textContent = p + '%'; reflow($('pct'), 'bump'); }
+  $('barI').style.width = (S.len / N * 100) + '%'; $('need').textContent = S.eaten + '/' + needNow(); $('likes').textContent = G.likeAcc + '/' + CONFIG.LIKE_PER_PREMIO;
+  if (all) { $('lv').textContent = G.level; $('done').textContent = G.done; $('barI').style.background = 'linear-gradient(90deg,' + pal()[0] + ',' + pal()[2] + ')'; $('pct').style.color = pal()[2]; renderTop(); }
+}
+const pal = () => PAL[((S && S.lv || G.level) - 1) % PAL.length];
+function reflow(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function renderTop() { const l = Object.entries(G.top).sort((a, b) => b[1] - a[1]).slice(0, 3); $('topL').innerHTML = ''; $('top').style.display = l.length ? '' : 'none'; l.forEach(([n, v], i) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = (i + 1) + '. ' + n; b.textContent = v.toLocaleString('it-IT') + ' 🍎'; d.append(a, b); $('topL').append(d); }); }
+function toast(name, n) { const t = document.createElement('div'); t.className = 'toast'; t.append(document.createTextNode(name + ' ')); if (n) { const e = document.createElement('em'); e.textContent = '+' + n.toLocaleString('it-IT') + ' 🍎'; t.append(e); } $('toasts').append(t); setTimeout(() => t.remove(), 2700); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+function msg(big, small) { const m = $('msg'); m.textContent = big; if (small) { const s = document.createElement('small'); s.textContent = small; m.append(s); } reflow(m, 'on'); }
+// qualcuno manda mele
+function addApples(n, user, count) { n = Math.max(0, Math.round(n)); if (!n) return; S.queue += n; if (count !== false && user) { const k = String(user).slice(0, 24); G.top[k] = (G.top[k] || 0) + n; renderTop(); } toast(user || 'Qualcuno', n); SFX.gift(n); save();
+  if (n >= 100) { G.shake = Math.min(1.6, .6 + n / 600); G.flash = .55; const b = $('big'); b.textContent = user || 'Qualcuno'; const e = document.createElement('em'); e.textContent = '+' + n.toLocaleString('it-IT') + ' 🍎'; b.append(e); reflow(b, 'on');
+    for (let i = 0, k = Math.min(70, 12 + n / 8); i < k; i++) parts.push({ x: rnd(0, SW), y: -rnd(0, SH * .5), vx: rnd(-.5, .5) * CS, vy: rnd(14, 26) * CS, t: -i * .012 * rnd(.9, 1.1), life: 3, col: '', r: rnd(.3, .5), rain: 1, rot: rnd(0, 6) }); } }
+function onEvent(m) {
+  if (m.type === 'gift') addApples(Math.max(1, m.coins | 0) * Math.max(1, m.count | 0) * CONFIG.MELE_PER_MONETA, m.user);
+  else if (m.type === 'follow') addApples(CONFIG.MELE_PER_FOLLOW, m.user);
+  else if (m.type === 'like') { G.likeAcc += Math.max(1, m.count | 0); let k = 0; while (G.likeAcc >= CONFIG.LIKE_PER_PREMIO) { G.likeAcc -= CONFIG.LIKE_PER_PREMIO; k++; } if (k) addApples(k * CONFIG.MELE_PER_PREMIO_LIKE, '❤️ ' + (k * CONFIG.LIKE_PER_PREMIO) + ' like', false); $('likes').textContent = G.likeAcc + '/' + CONFIG.LIKE_PER_PREMIO; }
+}
+function spawnApple(delay) {
+  const free = N - S.len; if (S.apples.size >= free) return false;
+  let c = -1; for (let i = 0; i < 14 && c < 0; i++) { const d = free > 2 ? 2 + Math.floor(Math.random() * (free - 1)) : 1 + Math.floor(Math.random() * free); const k = S.cyc[(S.head + d) % N]; if (!S.apples.has(k)) c = k; }
+  if (c < 0) for (let d = 1; d <= free; d++) { const k = S.cyc[(S.head + d) % N]; if (!S.apples.has(k)) { c = k; break; } }
+  if (c < 0) return false; S.apples.set(c, { age: -delay, ph: rnd(0, 6.28), rot: rnd(-.25, .25), snd: 0 }); return true;
+}
+function tick() {
+  if (S.len >= N) return;
+  S.head = (S.head + 1) % N; const c = S.cyc[S.head], a = S.apples.get(c);
+  if (a) { S.apples.delete(c); S.eaten++; S.gulp = 1.32; S.bulges.push({ d: 0 }); rings.push({ x: px(c), y: py(c), t: 0 }); SFX.eat(); for (let i = 0; i < 5; i++) parts.push({ x: px(c), y: py(c), vx: rnd(-1, 1) * CS * 4, vy: rnd(-1.4, .2) * CS * 4, t: 0, life: rnd(.25, .45), col: pick(['#ff4b3e', '#ff8a7a', '#fff']), r: rnd(.06, .12) });
+    const need = needNow(); if (S.eaten >= need) { S.eaten -= need; S.credit++; } }
+  if (S.credit >= 1) { S.credit--; S.len++; S.tailMoved = false; SFX.grow(); const tc = S.cyc[((S.head - S.len + 1) % N + N) % N]; rings.push({ x: px(tc), y: py(tc), t: 0, grow: 1 });
+    const m5 = Math.floor(S.len / N * 20 + 1e-6); if (m5 > S.mile && S.len < N) { S.mile = m5; $('mile').textContent = (m5 * 5) + '%!'; reflow($('mile'), 'on'); SFX.mile(); G.flash = Math.max(G.flash, .3); } } else S.tailMoved = true;
+  hud(false);
+  if (S.len >= N) complete();
+}
+function complete() {
+  G.phase = 'done'; G.phT = 0; G.done++; S.wave = 0; SFX.win(); G.flash = .9; G.shake = 1; msg('SERPENTE COMPLETO!', 'ha toccato la coda · livello ' + G.level + ' superato'); $('done').textContent = G.done; reflow($('done'), 'bump');
+  for (let i = 0; i < 90; i++) parts.push({ x: rnd(BX, BX + CS * W), y: BY - rnd(0, SH * .2), vx: rnd(-1, 1) * CS, vy: rnd(3, 8) * CS, t: -rnd(0, .8), life: rnd(1.6, 2.8), col: pick(['#ffd23f', '#ff5fa2', '#3ac8e6', '#8dff5a', '#fff']), r: rnd(.1, .18), conf: 1 });
+  G.level++; save();
+}
+function save() { const st = { level: G.level, done: G.done, likeAcc: G.likeAcc, top: Object.fromEntries(Object.entries(G.top).sort((a, b) => b[1] - a[1]).slice(0, 20)) }; if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'save', stato: st })); else { try { localStorage.setItem('serpente-mele', JSON.stringify(st)); } catch (e) { } } }
+function load(st) { if (!st) return; G.level = Math.max(1, st.level | 0); G.done = st.done | 0; G.likeAcc = st.likeAcc | 0; G.top = st.top || {}; }
+
+/* ---------- ciclo ---------- */
+function step(dt) {
+  G.t += dt; G.phT += dt; if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
+  if (G.phase === 'play') {
+    // le mele in coda compaiono sfalsate
+    S.spawnT -= dt; let k = 0; while (S.queue > 0 && S.spawnT <= 0 && k < 8) { if (!spawnApple(k * .035 * rnd(.9, 1.1))) break; S.queue--; k++; } if (k) S.spawnT = .12;
+    // velocità: più mele ci sono, più corre (cambio morbido)
+    const want = clamp(CONFIG.VELOCITA + (S.apples.size + S.queue) / 6, CONFIG.VELOCITA, 42); S.speed += (want - S.speed) * (1 - Math.exp(-2.5 * dt));
+    S.f += S.speed * dt; let guard = 0; while (S.f >= 1 && G.phase === 'play' && guard++ < 6) { S.f -= 1; tick(); }
+    if (G.phase !== 'play') S.f = 1;
+    // la bocca si apre se c'è una mela nelle prossime 2 caselle (anticipazione)
+    const ahead = S.apples.has(S.cyc[(S.head + 1) % N]) || S.apples.has(S.cyc[(S.head + 2) % N]); spr(S, 'mouth', ahead ? 1 : 0, dt, 18, .6);
+  } else if (G.phase === 'done') {
+    S.wave += dt * N / 2.2; spr(S, 'mouth', 0, dt, 18, .6);
+    if (G.phT > 4.5) { G.phase = 'fade'; G.phT = 0; const f = $('fade'); f.textContent = 'LIVELLO ' + G.level; const s = document.createElement('small'); s.textContent = 'il serpente riparte dal ' + Math.round(CONFIG.PARTENZA * 100) + '% · servono più mele'; f.append(s); f.classList.add('on'); G.sw = false; }
+  } else if (G.phase === 'fade') {
+    if (!G.sw && G.phT > .6) { G.sw = true; newLevel(true); G.phase = 'fade'; G.phT = .6; }
+    if (G.phT > 2.3) { $('fade').classList.remove('on'); G.phase = 'play'; }
+  }
+  spr(S, 'gulp', 1, dt, 16, .4);
+  S.apples.forEach(a => { a.age += dt; if (!a.snd && a.age > 0) { a.snd = 1; SFX.pop(); } });
+  // musica: il tempo segue la velocità del serpente
+  const sp01 = clamp((S.speed - CONFIG.VELOCITA) / (42 - CONFIG.VELOCITA), 0, 1); MU.bpm = G.phase === 'play' ? 108 + sp01 * 92 : 108; musicTick();
+  const tb = G.phase === 'play' && S.speed > CONFIG.VELOCITA * 1.9; if (tb && !S.turbo) SFX.turbo(); S.turbo = tb;
+  G.beat *= Math.exp(-7 * dt); G.shake *= Math.exp(-5 * dt); G.flash *= Math.exp(-4.5 * dt);
+  stars.forEach(o => { o.y += dt * (.02 + sp01 * .5) * o.z; if (o.y > 1) { o.y -= 1; o.x = Math.random(); } });
+  for (let i = rings.length - 1; i >= 0; i--) { rings[i].t += dt; if (rings[i].t > .4) rings.splice(i, 1); }
+  $('snd').classList.toggle('on', !live && !audioOn());
+  for (let i = S.bulges.length - 1; i >= 0; i--) { const b = S.bulges[i]; b.d += dt * 20; if (b.d > Math.min(26, S.len - 2)) S.bulges.splice(i, 1); }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t < 0) continue; p.x += p.vx * dt; p.y += p.vy * dt; if (p.rain) { } else if (!p.conf) p.vy += CS * 22 * dt; else p.vx += Math.sin(p.t * 6 + i) * CS * dt * 4; if (p.t > p.life) parts.splice(i, 1); }
+  S.tongue = (G.t % 2.6) < .22 ? Math.sin((G.t % 2.6) / .22 * Math.PI) : 0;
+}
+function render() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, SW, SH);
+  const [c1, c2, c3] = pal(), bw = CS * W, bh = CS * H, pad = CS * .35, sp01 = clamp((S.speed - CONFIG.VELOCITA) / (42 - CONFIG.VELOCITA), 0, 1);
+  // sfondo: puntini che scendono, più veloci (e più lunghi) quando il serpente corre
+  stars.forEach(o => { g.globalAlpha = .25 + .5 * o.z * (.4 + sp01); g.fillStyle = sp01 > .3 ? c3 : '#8d88d8'; g.fillRect(o.x * SW, o.y * SH, U * .5 * o.z, U * (.5 + sp01 * 7) * o.z); }); g.globalAlpha = 1;
+  // tremolio e battito a tempo di musica
+  g.save(); const k = 1 + G.beat * .007; g.translate(SW / 2 + (Math.random() - .5) * G.shake * U * 2.2, BY + bh / 2 + (Math.random() - .5) * G.shake * U * 2.2); g.scale(k, k); g.translate(-SW / 2, -(BY + bh / 2));
+  if (S.turbo || G.beat > .05) { g.save(); g.shadowColor = S.turbo ? 'hsl(' + ((G.t * 260) % 360) + ',100%,65%)' : c1; g.shadowBlur = U * (S.turbo ? 7 : 4 * G.beat); g.fillStyle = S.turbo ? g.shadowColor : c2; rr(BX - pad * 1.6, BY - pad * 1.6, bw + pad * 3.2, bh + pad * 3.2, CS * .75); g.fill(); g.restore(); }
+  // tabellone
+  g.fillStyle = '#3d3878'; rr(BX - pad * 1.4, BY - pad * 1.4, bw + pad * 2.8, bh + pad * 2.8, CS * .7); g.fill();
+  g.fillStyle = '#14122b'; rr(BX - pad * .5, BY - pad * .5, bw + pad, bh + pad, CS * .45); g.fill();
+  g.fillStyle = '#1b1838'; for (let y = 0; y < H; y++) for (let x = (y & 1); x < W; x += 2) g.fillRect(BX + x * CS, BY + y * CS, CS, CS);
+  // mele
+  S.apples.forEach((a, c) => { if (a.age <= 0) return; const s = easeOutBack(Math.min(1, a.age / .26)) * (1 + Math.sin(G.t * 4 + a.ph) * .04); apple(px(c), py(c) + Math.sin(G.t * 3 + a.ph) * CS * .03, CS * .36 * s, a.rot); if (a.age < .35) { const u = a.age / .35; g.strokeStyle = 'rgba(255,255,255,' + (1 - u) + ')'; g.lineWidth = CS * .06; g.beginPath(); g.arc(px(c), py(c), CS * (.3 + u * .5), 0, 7); g.stroke(); } });
+  // serpente: dalla testa alla coda
+  const hI = S.head, f = Math.min(1, S.f), cell = i => S.cyc[((hI - i) % N + N) % N];
+  const hx = px(cell(1)) + (px(cell(0)) - px(cell(1))) * f, hy = py(cell(1)) + (py(cell(0)) - py(cell(1))) * f;
+  const pts = [[hx, hy]]; for (let i = 1; i < S.len - 1; i++) pts.push([px(cell(i)), py(cell(i))]);
+  const tA = cell(S.len), tB = cell(S.len - 1); pts.push(S.tailMoved && S.len < N ? [px(tA) + (px(tB) - px(tA)) * f, py(tA) + (py(tB) - py(tA)) * f] : [px(tB), py(tB)]);
+  if (S.len >= N) pts.push([hx, hy]);
+  const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); };
+  g.lineJoin = g.lineCap = 'round';
+  path(); g.strokeStyle = '#0b0a14'; g.lineWidth = CS * .92; g.stroke();
+  path(); g.strokeStyle = c2; g.lineWidth = CS * .76; g.stroke();
+  path(); g.strokeStyle = c1; g.lineWidth = CS * .58; g.stroke();
+  g.save(); g.setLineDash([CS * .9, CS * 2.1]); g.lineDashOffset = -CS * (1 - f) - CS * .4; path(); g.strokeStyle = c3; g.globalAlpha = .55; g.lineWidth = CS * .3; g.lineCap = 'butt'; g.stroke(); g.restore();
+  // onda di colore quando il livello è completo
+  if (S.wave >= 0) { const i0 = Math.floor(S.wave); for (let k = 0; k < 14; k++) { const i = i0 - k; if (i < 0 || i >= pts.length) continue; g.beginPath(); g.arc(pts[i][0], pts[i][1], CS * .42 * (1 - k / 16), 0, 7); g.fillStyle = 'hsla(' + ((i * 9) % 360) + ',100%,70%,' + (1 - k / 14) + ')'; g.fill(); } }
+  // bocconi che scorrono nel corpo (follow-through)
+  S.bulges.forEach(b => { const i = Math.floor(b.d), fr = b.d - i; if (i + 1 >= pts.length) return; const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * fr, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * fr, a = 1 - b.d / 26; g.beginPath(); g.arc(x, y, CS * (.4 + .12 * a), 0, 7); g.fillStyle = c1; g.fill(); g.beginPath(); g.arc(x, y, CS * .2, 0, 7); g.fillStyle = c3; g.globalAlpha = .6 * a; g.fill(); g.globalAlpha = 1; });
+  // testa
+  const dx = px(cell(0)) - px(cell(1)), dy = py(cell(0)) - py(cell(1)), ang = Math.atan2(dy, dx), R = CS * .52 * S.gulp;
+  // scia della testa quando corre (motion blur a copie)
+  S.trail.unshift([hx, hy]); if (S.trail.length > 7) S.trail.pop();
+  if (S.speed > 13) for (let q = S.trail.length - 1; q > 0; q--) { g.globalAlpha = .28 * (1 - q / 7); g.beginPath(); g.arc(S.trail[q][0], S.trail[q][1], R * (1.5 - q * .1), 0, 7); g.fillStyle = c3; g.fill(); } g.globalAlpha = 1;
+  // onde d'urto del morso e della crescita
+  rings.forEach(o => { const u = o.t / .4; g.strokeStyle = o.grow ? c3 : '#fff'; g.globalAlpha = 1 - u; g.lineWidth = CS * .12 * (1 - u) + 1; g.beginPath(); g.arc(o.x, o.y, CS * (.4 + easeOut(u) * (o.grow ? 1.5 : 1.1)), 0, 7); g.stroke(); }); g.globalAlpha = 1;
+  g.save(); g.translate(hx, hy); g.rotate(ang);
+  if (S.tongue > 0 && S.mouth < .3) { g.strokeStyle = '#ff4b6e'; g.lineWidth = CS * .08; g.beginPath(); g.moveTo(R * .8, 0); g.lineTo(R * (.9 + S.tongue * .8), 0); g.moveTo(R * (.9 + S.tongue * .8), 0); g.lineTo(R * (1.05 + S.tongue * .9), -R * .22); g.moveTo(R * (.9 + S.tongue * .8), 0); g.lineTo(R * (1.05 + S.tongue * .9), R * .22); g.stroke(); }
+  g.beginPath(); g.ellipse(0, 0, R * 1.08, R * .95, 0, 0, 7); g.fillStyle = '#0b0a14'; g.fill();
+  g.beginPath(); g.ellipse(0, 0, R * .95, R * .82, 0, 0, 7); g.fillStyle = c1; g.fill();
+  const mo = Math.max(0, S.mouth) * .55; if (mo > .02) { g.beginPath(); g.moveTo(R * .1, 0); g.arc(R * .1, 0, R * .95, -mo, mo); g.closePath(); g.fillStyle = '#5a0f1d'; g.fill(); }
+  [-1, 1].forEach(s => { g.beginPath(); g.arc(R * .15, s * R * .46, R * .3, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(R * .27, s * R * .46, R * .15, 0, 7); g.fillStyle = '#0b0a14'; g.fill(); });
+  g.restore();
+  // particelle
+  parts.forEach(p => { if (p.t < 0) return; g.globalAlpha = clamp(1 - p.t / p.life, 0, 1) ** .5; g.fillStyle = p.col; if (p.rain) { g.globalAlpha = 1; apple(p.x, p.y, CS * p.r, p.rot + p.t * 3); } else if (p.conf) { g.save(); g.translate(p.x, p.y); g.rotate(p.t * 7); g.fillRect(-CS * p.r, -CS * p.r * .5, CS * p.r * 2, CS * p.r); g.restore(); } else { g.beginPath(); g.arc(p.x, p.y, CS * p.r, 0, 7); g.fill(); } }); g.globalAlpha = 1;
+  // mele in attesa
+  if (S.queue > 0) { g.font = '900 ' + (U * 3) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = U * .9; g.strokeStyle = '#0b0a14'; const tx = '+' + S.queue.toLocaleString('it-IT') + ' mele in arrivo'; g.strokeText(tx, SW / 2, BY + bh - CS * .5); g.fillStyle = '#ffd23f'; g.fillText(tx, SW / 2, BY + bh - CS * .5); }
+  if (S.turbo) { g.font = '900 ' + (U * 3.6) + 'px "Arial Black",system-ui,sans-serif'; g.textAlign = 'right'; g.lineWidth = U; g.strokeStyle = '#0b0a14'; g.strokeText('⚡ TURBO', BX + bw - CS * .3, BY + CS * 1.1); g.fillStyle = 'hsl(' + ((G.t * 260) % 360) + ',100%,70%)'; g.fillText('⚡ TURBO', BX + bw - CS * .3, BY + CS * 1.1); }
+  if (G.flash > .01) { g.fillStyle = 'rgba(255,255,255,' + Math.min(.8, G.flash) + ')'; rr(BX - pad * .5, BY - pad * .5, bw + pad, bh + pad, CS * .45); g.fill(); }
+  g.restore();
+}
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function apple(x, y, r, rot) { if (r <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.arc(-r * .28, 0, r * .82, 0, 7); g.arc(r * .28, 0, r * .82, 0, 7); g.fillStyle = '#7a1410'; g.fill(); g.beginPath(); g.arc(-r * .26, 0, r * .7, 0, 7); g.arc(r * .26, 0, r * .7, 0, 7); g.fillStyle = '#ef3b2d'; g.fill(); g.beginPath(); g.arc(-r * .38, -r * .25, r * .2, 0, 7); g.fillStyle = '#ffb3a8'; g.fill(); g.strokeStyle = '#5a3a1e'; g.lineWidth = r * .16; g.beginPath(); g.moveTo(0, -r * .6); g.lineTo(r * .1, -r * 1.05); g.stroke(); g.beginPath(); g.ellipse(r * .42, -r * .95, r * .34, r * .17, -.5, 0, 7); g.fillStyle = '#55c23a'; g.fill(); g.restore(); }
+let last = 0, running = true;
+function loop(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; if (running) { step(dt); render(); } requestAnimationFrame(loop); }
+
+/* ---------- collegamento al server (TikTok) e modalità prova ---------- */
+const NOMI = ['Prova_Mario', 'Prova_Giulia', 'Prova_Luca', 'Prova_Sara', 'Prova_Ciro', 'Prova_Anna'];
+$('snd').addEventListener('click', audio);
+$('test').addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; audio(); if (a === 'reset') { G.level = 1; G.done = 0; G.top = {}; G.likeAcc = 0; S = null; newLevel(false); save(); } else if (a === 'like') onEvent({ type: 'like', count: 100 }); else if (a === 'follow') onEvent({ type: 'follow', user: pick(NOMI) }); else onEvent({ type: 'gift', user: pick(NOMI), coins: +a.slice(1), count: 1 }); });
+addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') $('test').classList.toggle('on'); });
+const HOST = location.hostname, MIO_SERVER = /^(localhost|127\.0\.0\.1)$/.test(HOST) || /\.trycloudflare\.com$/.test(HOST), IN_CLAUDE = /claude/.test(HOST) || !/^https?:$/.test(location.protocol);
+// 1) collegamento al programma sul PC (AVVIA_SERPENTE.bat)
+function connect() {
+  if (!MIO_SERVER) return false;
+  try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return false; }
+  ws.onopen = () => { live = true; $('test').classList.remove('on'); };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.type === 'hello') { if (m.stato && !G.booted) { G.booted = true; load(m.stato); newLevel(false); } } else if (m.type === 'cmd') comando(m); else onEvent(m); };
+  ws.onclose = () => { ws = null; if (live) setTimeout(connect, 2000); else $('test').classList.add('on'); };
+  return true;
+}
+// comandi dal pannello di controllo del PC
+function comando(m) {
+  if (m.cmd === 'reset') { G.level = 1; G.done = 0; G.top = {}; G.likeAcc = 0; S = null; newLevel(false); save(); }
+  else if (m.cmd === 'prossimo') { if (G.phase === 'play') { G.level++; newLevel(true); save(); } }
+  else if (m.cmd === 'volume') { CONFIG.VOLUME_MUSICA = clamp(+m.musica || 0, 0, 1); CONFIG.VOLUME_EFFETTI = clamp(+m.effetti || 0, 0, 1); if (MUSG) MUSG.gain.value = CONFIG.VOLUME_MUSICA; if (FXG) FXG.gain.value = CONFIG.VOLUME_EFFETTI; }
+}
+// 2) collegamento diretto dal telefono, senza PC, tramite Euler Stream
+let EU = null, ews = null, euT = 0, euSeen = new Set(), euLog = [];
+try { EU = JSON.parse(localStorage.getItem('serpente-euler') || 'null'); } catch (e) { }
+try { const h = location.hash.match(/^#c=(.+)$/); if (h) { const c = JSON.parse(decodeURIComponent(escape(atob(h[1])))); if (c.u && c.k) { EU = { user: c.u, key: c.k, t: c.t || '' }; try { localStorage.setItem('serpente-euler', JSON.stringify(EU)); } catch (e) { } } history.replaceState(null, '', location.pathname); } } catch (e) { }
+// pannello online: i comandi arrivano da un canale privato, lo stato torna indietro
+let relES = null, relLast = '', euStato = 'in attesa';
+function relay() {
+  if (!EU || !EU.t || IN_CLAUDE || MIO_SERVER) return; if (relES) relES.close();
+  try { relES = new EventSource('https://ntfy.sh/' + encodeURIComponent(EU.t) + '/sse'); } catch (e) { return; }
+  relES.onmessage = e => { try { const m = JSON.parse(JSON.parse(e.data).message); if (m.type === 'cmd') { if (m.cmd === 'ping') sendStato(true); else { comando(m); sendStato(true); } } else if (m.prova) onEvent(m); } catch (err) { } };
+}
+function sendStato(force) {
+  if (!EU || !EU.t || IN_CLAUDE || MIO_SERVER) return; const st = JSON.stringify({ tiktok: euStato, user: EU.user, level: G.level, done: G.done, pct: S ? Math.floor(S.len / N * 100) : 0 });
+  if (!force && st === relLast) return; relLast = st; try { fetch('https://ntfy.sh/' + encodeURIComponent(EU.t) + '-s', { method: 'POST', body: st }).catch(() => { }); } catch (e) { }
+}
+const stat = t => { $('stat').textContent = t; $('stat').classList.toggle('on', !!t); $('cfgMsg').textContent = t; if (t) { const n = /Collegamento a @/.test(t) ? euStato : t; if (n !== euStato) { euStato = n; sendStato(); } } };
+const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const CHIUSURE = { 4005: 'La LIVE è finita.', 4006: 'Nessun evento da un po\': ricollego.', 4400: 'Nome utente o chiave non validi.', 4401: 'Chiave di Euler non valida.', 4403: 'La chiave non ha il permesso per questo profilo.', 4404: 'Non sei in LIVE in questo momento: riprovo tra poco.', 4429: 'Troppi collegamenti: aspetto un minuto.', 4555: 'Collegamento scaduto dopo 8 ore: ricollego.' };
+function euHandle(m) {
+  const t = String(m.type || m.event || ''), d = m.data || m; euLog.push(t); if (euLog.length > 6) euLog.shift();
+  const u = d.user || {}, name = u.nickname || u.nickName || u.uniqueId || u.displayId || 'Qualcuno';
+  if (/Gift/i.test(t) && !/Broadcast|Restriction|Update|Guide|Prompt|Panel|Notice|Unlock|Progress|Collection|Record|Gallery|Sort/i.test(t)) {
+    const gd = d.giftDetails || d.gift || d.extendedGiftInfo || {}, tipo = num(gd.giftType != null ? gd.giftType : gd.type != null ? gd.type : d.giftType);
+    if (tipo === 1 && !num(d.repeatEnd)) return;                 // serie di regali ancora in corso: conto alla fine
+    onEvent({ type: 'gift', user: name, coins: Math.max(1, num(gd.diamondCount != null ? gd.diamondCount : gd.diamond_count != null ? gd.diamond_count : d.diamondCount)), count: Math.max(1, num(d.repeatCount)) });
+  } else if (/LikeMessage|^like$/i.test(t)) onEvent({ type: 'like', count: Math.max(1, num(d.likeCount != null ? d.likeCount : d.count)) });
+  else if (/SocialMessage|^social$|^follow$/i.test(t)) {
+    const txt = String(d.displayType || (d.common && d.common.displayText && d.common.displayText.key) || (d.common && d.common.method) || '');
+    if (/follow/i.test(t) || /follow/i.test(txt) || num(d.action) === 1) { const id = String(u.userId || u.id || u.uniqueId || name); if (euSeen.has(id)) return; euSeen.add(id); onEvent({ type: 'follow', user: name }); }
+  }
+}
+function connectEuler() {
+  clearTimeout(euT); if (ews) { ews.onclose = null; try { ews.close(); } catch (e) { } ews = null; }
+  if (!EU || !EU.user || !EU.key) return false;
+  stat('Collegamento a @' + EU.user + '…'); let ok = false;
+  try { ews = new WebSocket('wss://ws.eulerstream.com?uniqueId=' + encodeURIComponent(EU.user) + '&apiKey=' + encodeURIComponent(EU.key)); } catch (e) { stat('Collegamento non riuscito.'); return false; }
+  ews.onmessage = ev => {
+    if (typeof ev.data !== 'string') { stat('Dati in un formato non previsto: dillo a Claude.'); return; }
+    let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (!ok) { ok = true; live = true; euStato = 'collegato'; sendStato(); stat(''); $('cfg').classList.remove('on'); $('gear').classList.remove('on'); $('test').classList.remove('on'); toast('✅ Collegato a @' + EU.user, 0); }
+    (d.messages || (Array.isArray(d) ? d : [d])).forEach(m => { try { euHandle(m); } catch (e) { } });
+  };
+  ews.onclose = ev => { ews = null; live = false; const c = ev.code, fermo = c === 4400 || c === 4401 || c === 4403; stat((CHIUSURE[c] || 'Collegamento chiuso (codice ' + c + '): riprovo.')); if (fermo) { $('gear').classList.add('on'); return; } euT = setTimeout(connectEuler, c === 4429 ? 60000 : c === 4404 ? 15000 : 5000); };
+  return true;
+}
+function openCfg() { $('cfgU').value = EU ? EU.user : ''; $('cfgK').value = EU ? EU.key : ''; $('cfg').classList.add('on'); }
+$('gear').addEventListener('click', openCfg);
+$('cfgX').addEventListener('click', () => { $('cfg').classList.remove('on'); if (!live) $('test').classList.add('on'); });
+$('cfgDel').addEventListener('click', () => { EU = null; try { localStorage.removeItem('serpente-euler'); } catch (e) { } clearTimeout(euT); if (ews) { ews.onclose = null; ews.close(); ews = null; } live = false; stat('Scollegato.'); $('gear').classList.add('on'); });
+$('cfgF').addEventListener('submit', e => { e.preventDefault(); const user = $('cfgU').value.trim().replace(/^@/, ''), key = $('cfgK').value.trim(); if (!user || !key) { $('cfgMsg').textContent = 'Servono tutti e due i campi.'; return; } EU = { user, key, t: EU && EU.t || '' }; try { localStorage.setItem('serpente-euler', JSON.stringify(EU)); } catch (e) { } audio(); wake(); connectEuler(); });
+{ let lp = 0; $('leg').style.pointerEvents = 'auto'; const st = () => { lp = setTimeout(() => { if (!MIO_SERVER && !IN_CLAUDE) openCfg(); }, 1000); }, en = () => clearTimeout(lp); ['pointerdown'].forEach(v => $('leg').addEventListener(v, st)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(v => $('leg').addEventListener(v, en)); }
+// lo schermo non deve spegnersi durante la LIVE
+let WL = null; async function wake() { try { if (navigator.wakeLock && !WL) { WL = await navigator.wakeLock.request('screen'); WL.addEventListener('release', () => { WL = null; }); } } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); if (EU && !ews && !MIO_SERVER) connectEuler(); } });
+addEventListener('pointerup', wake);
+function boot(hot) {
+  let st = hot && hot.level != null ? hot : null; if (!st) { try { st = JSON.parse(localStorage.getItem('serpente-mele') || 'null'); } catch (e) { } }
+  load(st); newLevel(false); audio();
+  relay();
+  if (!connect()) { if (!IN_CLAUDE && EU) connectEuler(); else { $('test').classList.add('on'); if (!IN_CLAUDE) $('gear').classList.add('on'); } }
+  try { window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({ level: G.level, done: G.done, likeAcc: G.likeAcc, top: G.top })); } catch (e) { }
+  requestAnimationFrame(loop);
+}
+window.__game = { euHandle, G, get S() { return S; }, step, render, onEvent, stop() { running = false; } };
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot(window.claude && window.claude.hot && window.claude.hot.data);
+</script>
+</body>
+</html>

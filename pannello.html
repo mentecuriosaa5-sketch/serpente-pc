@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pannello · Il Serpente Mangia Mele</title>
+<style>
+body{margin:0;background:#12102a;color:#fff;font:16px/1.4 system-ui,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px}
+h1{font-size:24px;margin:0 0 4px;color:#8dff5a}
+h2{font-size:16px;margin:0 0 12px;color:#ffd23f;text-transform:uppercase;letter-spacing:.04em}
+section{background:#1d1b3a;border:1px solid #3d3878;border-radius:14px;padding:16px 18px;margin:16px 0}
+.r{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #2a2752}
+.r:last-child{border:0}.r b{text-align:right;word-break:break-all}
+.ok{color:#8dff5a}.no{color:#ff9f6b}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 14px;margin:4px 4px 4px 0;background:#fff;color:#16142b;cursor:pointer}
+button:hover{filter:brightness(.92)}button.v{background:#8dff5a}button.d{background:#ff8f7a}button.s{background:#3d3878;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=text],input[type=password],input[type=number]{font:inherit;padding:10px;border-radius:10px;border:1px solid #5a55a8;background:#12102a;color:#fff;width:260px;max-width:100%;box-sizing:border-box}
+input[type=range]{width:220px;vertical-align:middle}
+label{display:block;margin:10px 0 4px;font-weight:700}
+label.i{display:inline-block;min-width:130px;font-weight:400;margin:0}
+p.n{color:#b8b4e8;font-size:14px;margin:8px 0 0}
+#log{font:13px/1.5 Consolas,monospace;color:#b8b4e8;max-height:150px;overflow:auto;margin-top:8px}
+</style>
+</head>
+<body><main>
+<h1>Pannello di controllo</h1>
+<div>Il Serpente Mangia Mele</div>
+
+<section><h2>1 · Collegamento</h2>
+  <form id="f">
+    <label for="u">Nome utente TikTok (senza @)</label><input type="text" id="u" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="k">Chiave di Euler Stream</label><input type="password" id="k" autocomplete="off">
+    <div style="margin-top:10px"><button class="v" type="submit">Salva e crea il link</button></div>
+  </form>
+  <p class="n">Nome e chiave restano salvati solo in questo browser.</p>
+</section>
+
+<section><h2>2 · Link per LIVE Studio</h2>
+  <div class="r"><span>Link</span><b id="linkT" class="no">prima compila il punto 1</b></div>
+  <button class="v" id="copia" disabled>Copia il link</button><button class="s" id="apri" disabled>Apri il gioco in una scheda</button>
+  <p class="n">Il link è sempre lo stesso: lo incolli in LIVE Studio una volta sola. Contiene la tua chiave, quindi non mostrarlo in diretta e non mandarlo a nessuno.</p>
+</section>
+
+<section><h2>Stato del gioco</h2>
+  <div class="r"><span>Gioco</span><b id="sGame" class="no">non ancora collegato al pannello</b></div>
+  <div class="r"><span>TikTok</span><b id="sTik">…</b></div>
+  <div class="r"><span>Livello · superati · serpente</span><b id="sLiv">…</b></div>
+  <button class="s" id="agg">Aggiorna stato</button>
+</section>
+
+<section><h2>Prove (azioni finte)</h2>
+  <button data-a="like" data-n="100">100 like</button><button data-a="follow">Follow</button>
+  <button data-a="gift" data-n="1">Rosa (1)</button><button data-a="gift" data-n="10">Regalo da 10</button>
+  <button data-a="gift" data-n="30">Ciambella (30)</button><button data-a="gift" data-n="199">Regalo da 199</button>
+  <div style="margin-top:8px"><input type="number" id="monete" min="1" max="50000" value="500" style="width:120px"> <button data-a="gift" data-n="custom">Regalo con queste monete</button></div>
+  <p class="n">Ogni prova arriva nel gioco con un nome a caso seguito da 🏠. Nella legenda del gioco c'è scritto "🏠 = regalo della casa".</p>
+  <div id="log"></div>
+</section>
+
+<section><h2>Partita</h2>
+  <button class="s" id="prossimo">Passa al livello dopo</button><button class="d" id="reset">Azzera tutto (livello 1)</button>
+</section>
+
+<section><h2>Volume</h2>
+  <div><label class="i" for="vm">Musica</label><input type="range" id="vm" min="0" max="1" step="0.05" value="0.6"> <span id="vmT">60%</span></div>
+  <div><label class="i" for="ve">Effetti</label><input type="range" id="ve" min="0" max="1" step="0.05" value="1"> <span id="veT">100%</span></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id), pick = a => a[Math.floor(Math.random() * a.length)];
+const A = ['mela', 'pera', 'gatto', 'luna', 'pizza', 'sole', 'riccio', 'nuvola', 'biscotto', 'tigre', 'panda', 'stella', 'drago', 'limone', 'fragola', 'lupo'];
+const B = ['rossa', 'blu', 'felice', 'veloce', 'matto', 'dorato', 'pigro', 'furbo', 'gigante', 'piccolo', 'notturno', 'selvaggio'];
+const nome = () => pick(A) + '_' + pick(B) + Math.floor(10 + Math.random() * 990) + ' 🏠';
+const RELAY = 'https://ntfy.sh/';
+let C = null, es = null, ultimo = 0;
+try { C = JSON.parse(localStorage.getItem('serpente-pannello') || 'null'); } catch (e) { }
+const link = () => new URL('serpente.html', location.href).href.split('#')[0] + '#c=' + btoa(unescape(encodeURIComponent(JSON.stringify({ u: C.u, k: C.k, t: C.t }))));
+function log(t) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('it-IT') + '  ' + t; $('log').prepend(d); }
+async function invia(m) { if (!C) { log('Prima compila il punto 1.'); return false; } try { const r = await fetch(RELAY + encodeURIComponent(C.t), { method: 'POST', body: JSON.stringify(m) }); if (!r.ok) { log('Comando non partito (errore ' + r.status + '). Se hai fatto tante prove, aspetta un minuto.'); return false; } return true; } catch (e) { log('Comando non partito: controlla la connessione.'); return false; } }
+function ascolta() {
+  if (!C) return; if (es) es.close();
+  es = new EventSource(RELAY + encodeURIComponent(C.t) + '-s/sse');
+  es.onmessage = e => { try { const s = JSON.parse(JSON.parse(e.data).message); ultimo = Date.now(); $('sGame').textContent = 'aperto e collegato al pannello'; $('sGame').className = 'ok'; $('sTik').textContent = (s.user ? '@' + s.user + ' · ' : '') + s.tiktok; $('sTik').className = s.tiktok === 'collegato' ? 'ok' : 'no'; $('sLiv').textContent = s.level + ' · ' + s.done + ' · ' + s.pct + '%'; } catch (err) { } };
+}
+function mostra() {
+  const ok = !!C; $('copia').disabled = $('apri').disabled = !ok;
+  if (ok) { $('u').value = C.u; $('k').value = C.k; $('linkT').textContent = new URL('serpente.html', location.href).href.split('#')[0] + '#c=••••••'; $('linkT').className = 'ok'; ascolta(); invia({ type: 'cmd', cmd: 'ping' }); }
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); const u = $('u').value.trim().replace(/^@/, ''), k = $('k').value.trim(); if (!u || !k) { log('Servono nome utente e chiave.'); return; }
+  const t = C && C.t ? C.t : 'serpente-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+  C = { u, k, t }; try { localStorage.setItem('serpente-pannello', JSON.stringify(C)); } catch (err) { } mostra(); log('Link creato: copialo e incollalo in LIVE Studio.'); });
+$('copia').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link()); $('copia').textContent = 'Copiato!'; } catch (e) { window.prompt('Copia questo link:', link()); } setTimeout(() => $('copia').textContent = 'Copia il link', 1800); });
+$('apri').addEventListener('click', () => window.open(link(), '_blank'));
+$('agg').addEventListener('click', () => invia({ type: 'cmd', cmd: 'ping' }));
+document.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', async () => {
+  const a = b.dataset.a, n = b.dataset.n === 'custom' ? Math.max(1, +$('monete').value || 1) : +b.dataset.n;
+  if (a === 'like') { if (await invia({ type: 'like', count: n, prova: true })) log(n + ' like di prova'); }
+  else { const u = nome(); if (await invia(a === 'follow' ? { type: 'follow', user: u, prova: true } : { type: 'gift', user: u, coins: n, count: 1, prova: true })) log(u + (a === 'follow' ? '  follow di prova' : '  regalo di prova da ' + n + ' monete')); }
+}));
+$('reset').addEventListener('click', async () => { const b = $('reset'); if (b.dataset.ok) { if (await invia({ type: 'cmd', cmd: 'reset' })) log('Partita azzerata'); b.textContent = 'Azzera tutto (livello 1)'; delete b.dataset.ok; } else { b.dataset.ok = 1; b.textContent = 'Sicuro? Premi di nuovo per azzerare'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Azzera tutto (livello 1)'; }, 4000); } });
+$('prossimo').addEventListener('click', async () => { if (await invia({ type: 'cmd', cmd: 'prossimo' })) log('Passato al livello dopo'); });
+let vt = 0; function vol() { $('vmT').textContent = Math.round($('vm').value * 100) + '%'; $('veT').textContent = Math.round($('ve').value * 100) + '%'; clearTimeout(vt); vt = setTimeout(() => invia({ type: 'cmd', cmd: 'volume', musica: +$('vm').value, effetti: +$('ve').value }), 400); }
+$('vm').addEventListener('input', vol); $('ve').addEventListener('input', vol);
+setInterval(() => { if (ultimo && Date.now() - ultimo > 600000) { /* stato vecchio: resta visibile */ } }, 60000);
+mostra();
+</script>
+</body></html>
